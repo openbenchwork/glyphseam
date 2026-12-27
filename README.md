@@ -38,7 +38,7 @@ Honest interpretation: the 30 broken configurations are **deliberately construct
 | W3C PFE reproduction | Noto Sans `Р.` 743 → 873 units (+130; +9.36 px at 72 px), `Г.` 732 → 792 (+60; +4.32 px); only `x_advance` changes |
 | Chromium validation | Playwright Chromium 161.0.8219.4 headless, software rendering, 3 repeats/case: **30 / 30 broken probes browser-visible** (27 width-changed, 30 pixel-changed), **0 / 12 controls flagged**, 42 / 42 deterministic, repeat pixel noise max 0 |
 | Standalone repros | 10 checked-in self-contained HTML pages under [`reports/repros/`](reports/repros/) with embedded WOFF2 fonts and before/after Chromium screenshots |
-| Tests | **66 passed**: 54 offline, 10 live (pinned fonts + fontTools subsetting + HarfBuzz), 2 browser (Playwright Chromium) |
+| Tests | **67 passed**: 55 offline, 10 live (pinned fonts + fontTools subsetting + HarfBuzz), 2 browser (Playwright Chromium) |
 
 ### W3C PFE reproduction detail
 

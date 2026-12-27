@@ -199,3 +199,26 @@ def test_cli_repro_ids_and_help(capsys):
     assert cli.main(["repro-ids"]) == 0
     ids = capsys.readouterr().out.split()
     assert len(ids) == 10 and "broken-notosans-cyr-punct" in ids
+
+
+def test_cli_fonts_fetch_action(monkeypatch, tmp_path, capsys):
+    calls: dict = {}
+
+    def fake_ensure_fonts(keys=None, download=True):
+        calls["ensure_fonts"] = (keys, download)
+        return {key: tmp_path / pin.filename for key, pin in cli.FONT_PINS.items()}
+
+    def fake_ensure_font(key, download=True):
+        calls["ensure_font"] = (key, download)
+        return tmp_path / "OFL-Noto.txt"
+
+    monkeypatch.setattr(cli, "ensure_fonts", fake_ensure_fonts)
+    monkeypatch.setattr(cli, "ensure_font", fake_ensure_font)
+    monkeypatch.setattr(cli, "fonts_dir", lambda: tmp_path)
+    assert cli.main(["fonts", "fetch"]) == 0
+    out = capsys.readouterr().out
+    assert "noto-sans" in out and "license" in out
+    assert calls["ensure_fonts"] == (None, True) and calls["ensure_font"] == ("ofl-noto", True)
+    assert cli.main(["fonts", "--check"]) == 0
+    assert calls["ensure_fonts"] == (None, False) and calls["ensure_font"] == ("ofl-noto", False)
+    capsys.readouterr()

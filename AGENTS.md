@@ -54,7 +54,7 @@ Public repo: `openbenchwork/glyphseam` (Apache-2.0).
 - Gate: `gate_passed=true` (S1–S4 pass, K1–K3 not triggered). Benchmark: 30/30
   broken detected, 0/30 controls flagged, 3,567 candidates; Chromium 30/30
   broken probes visible, 0/12 controls, 42/42 deterministic, pixel noise 0.
-- Tests: 66 passed (54 offline, 10 live, 2 browser). Reports are deterministic
+- Tests: 67 passed (55 offline, 10 live, 2 browser). Reports are deterministic
   in this environment.
 
 ## Commands

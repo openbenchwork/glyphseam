@@ -20,7 +20,7 @@ Initial public release: local, CPU-only webfont subset-boundary shaping detector
 - **Pinned fonts and licenses**: Noto static TTFs from `notofonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac` (OFL-1.1, `licenses/OFL-Noto.txt`), SHA-256 verified.
 - **Gate**: `GATE.md` with S1–S4 success and K1–K3 kill criteria; `experiments/check_gate.py` emitting `reports/gate.json` with evidence hashes; offline tests mutating evidence to verify failure/kill paths.
 - **Evidence** (`reports/`): `benchmark.json`, `benchmark.csv`, `summary.md`, `browser_validation.json`, `prior_art.json`, `gate.json`, `findings.md`, and 10 standalone HTML repros under `reports/repros/`.
-- **Tests**: 66 passing — 54 offline, 10 live (pinned fonts + FontTools subsetting + HarfBuzz), 2 browser (Playwright Chromium + Pillow).
+- **Tests**: 67 passing — 55 offline, 10 live (pinned fonts + FontTools subsetting + HarfBuzz), 2 browser (Playwright Chromium + Pillow).
 - **CI**: offline/unit, live, and browser jobs on `ubuntu-latest`.
 
 ### Gate result

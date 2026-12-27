@@ -204,6 +204,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("fonts", help="fetch and verify pinned fonts")
+    p.add_argument("action", nargs="?", choices=["fetch"], default="fetch", help="fetch (default) pinned fonts into .runtime/fonts")
     p.add_argument("--check", action="store_true", help="only verify existing files (no download)")
     p.set_defaults(func=_cmd_fonts)
 
