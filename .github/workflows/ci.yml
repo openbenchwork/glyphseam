@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.32"
+          python-version: "3.12.13"
+          enable-cache: true
+      - name: Sync core + dev dependencies
+        run: uv sync --extra dev --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Offline tests
+        run: uv run pytest -q -m "not live and not browser"
+      - name: Gate check from checked-in evidence
+        run: |
+          uv run python experiments/check_gate.py --quiet
+          git diff --exit-code reports/gate.json
+
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.32"
+          python-version: "3.12.13"
+          enable-cache: true
+      - name: Sync core + dev dependencies
+        run: uv sync --extra dev --locked
+      - name: Fetch and verify pinned fonts
+        run: uv run glyphseam fonts fetch
+      - name: Live tests (fontTools subsetting + HarfBuzz)
+        run: uv run pytest -q -m live
+      - name: Regenerate HarfBuzz benchmark and verify checked-in reports
+        run: |
+          rm -rf /tmp/glyphseam-live /tmp/glyphseam-gate
+          uv run python experiments/run_experiments.py --output-dir /tmp/glyphseam-live --quiet
+          cmp reports/benchmark.json /tmp/glyphseam-live/benchmark.json
+          cmp reports/benchmark.csv /tmp/glyphseam-live/benchmark.csv
+          cmp reports/summary.md /tmp/glyphseam-live/summary.md
+          mkdir -p /tmp/glyphseam-gate
+          cp /tmp/glyphseam-live/benchmark.json reports/browser_validation.json reports/prior_art.json /tmp/glyphseam-gate/
+          uv run python experiments/check_gate.py --reports-dir /tmp/glyphseam-gate --quiet
+          cmp reports/gate.json /tmp/glyphseam-gate/gate.json
+      - name: Build package
+        run: uv build
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.32"
+          python-version: "3.12.13"
+          enable-cache: true
+      - name: Install DejaVu fallback fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+      - name: Sync core + dev + browser dependencies
+        run: uv sync --extra dev --extra browser --locked
+      - name: Install pinned Playwright Chromium headless shell
+        run: uv run playwright install chromium --only-shell
+      - name: Browser tests
+        run: uv run pytest -q -m browser
+      - name: Full Chromium validation and gate in a clean output directory
+        run: |
+          rm -rf /tmp/glyphseam-browser
+          mkdir -p /tmp/glyphseam-browser
+          cp reports/prior_art.json /tmp/glyphseam-browser/
+          uv run python experiments/run_experiments.py --with-browser --output-dir /tmp/glyphseam-browser --quiet
+          uv run python experiments/check_gate.py --reports-dir /tmp/glyphseam-browser --quiet
+          uv run python - <<'PY'
+          import json
+          gate = json.load(open("/tmp/glyphseam-browser/gate.json"))
+          summary = json.load(open("/tmp/glyphseam-browser/browser_validation.json"))["summary"]
+          print("browser", summary)
+          print("gate", {k: gate[k] for k in ("all_success_passed", "kill_triggered", "gate_passed")})
+          assert gate["gate_passed"] is True
+          assert summary["broken_browser_visible"] == summary["broken_cases"]
+          assert summary["control_false_positives"] == 0
+          assert summary["pixel_noise_max"] == 0
+          assert summary["deterministic_cases"] == summary["cases"]
+          PY

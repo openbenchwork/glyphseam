@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glyphseam"
+version = "0.1.0"
+description = "Find text that shapes or renders incorrectly when a webfont is split across CSS unicode-range subsets"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11,<4"
+authors = [{ name = "Moy Yuan" }]
+keywords = ["fonts", "webfonts", "unicode-range", "harfbuzz", "fonttools", "shaping", "typography"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Web Designers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Text Processing :: Fonts",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = [
+    "fonttools==4.69.1",
+    "uharfbuzz==0.57.0",
+    "tinycss2==1.5.1",
+    "brotli==1.2.1",
+]
+
+[project.urls]
+Repository = "https://github.com/openbenchwork/glyphseam"
+Issues = "https://github.com/openbenchwork/glyphseam/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+browser = [
+    "playwright==1.66.1",
+    "pillow==13.0.0",
+]
+
+[project.scripts]
+glyphseam = "glyphseam.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "live: requires downloaded pinned fonts, HarfBuzz shaping, and fontTools subsetting",
+    "browser: requires Playwright Chromium and generated subset fonts",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]

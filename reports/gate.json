@@ -1,0 +1,192 @@
+{
+  "project": "glyphseam",
+  "gate_version": "1",
+  "evidence": {
+    "benchmark.json": {
+      "sha256": "542e9b78cfd381b55cd55b2d14e9532ad195faca0733bae672e94a8cedcc7c75",
+      "bytes": 582956
+    },
+    "browser_validation.json": {
+      "sha256": "a28443fcb648e6e6a14697e32691b5ac9807c3826634ad1074c705613ddaad0f",
+      "bytes": 259829
+    },
+    "prior_art.json": {
+      "sha256": "ca606df0ba1a308b3b0502c703d3d0a1e3c3420026b2307f9f16040e90cc7a60",
+      "bytes": 5841
+    }
+  },
+  "thresholds": {
+    "S1": {
+      "ru_min_advance_delta_units": 100,
+      "g_min_advance_delta_units": 50,
+      "browser_min_width_delta_px": 5.0,
+      "required_fields_changed": [
+        "x_advance"
+      ]
+    },
+    "S2": {
+      "expected_broken_total": 30,
+      "min_detection_rate": 0.9,
+      "required_probes_confirmed": 30
+    },
+    "S3": {
+      "min_confirmed_regressions": 5,
+      "min_distinct_font_families": 3
+    },
+    "S4": {
+      "max_false_positive_rate_exclusive": 0.05,
+      "expected_hb_controls": 30,
+      "min_browser_controls": 10
+    },
+    "K1": {
+      "max_repeat_pixel_noise": 0
+    },
+    "K2": {
+      "min_evaluated_configs": 50,
+      "min_confirmed_regressions": 2
+    },
+    "K3": {
+      "max_tools_covering_both_capabilities": 0
+    }
+  },
+  "criteria": [
+    {
+      "id": "S1",
+      "description": "Reproduce the W3C PFE cross-subset Cyrillic+period kerning example (HarfBuzz and Chromium).",
+      "threshold": "Noto Sans broken-notosans-cyr-punct: HarfBuzz advance delta >= 100 units for Р. and >= 50 for Г., changed fields == ['x_advance']; deterministic Chromium width delta >= 5.0 px with zero pixel noise.",
+      "observed": {
+        "config_id": "broken-notosans-cyr-punct",
+        "harfbuzz_advance_delta_units": {
+          "Р.": 130,
+          "Г.": 60
+        },
+        "harfbuzz_fields_changed": {
+          "Р.": [
+            "x_advance"
+          ],
+          "Г.": [
+            "x_advance"
+          ]
+        },
+        "browser_width_delta_px": 9.359375,
+        "browser_pixel_noise_max": 0,
+        "browser_deterministic": true,
+        "browser_width_changed": true
+      },
+      "passed": true
+    },
+    {
+      "id": "S2",
+      "description": "Detect at least 90% of 30 deliberately broken configurations with all construction probes confirmed.",
+      "threshold": "broken_total == 30, detection rate >= 0.90, probes confirmed == 30, no invalid probes.",
+      "observed": {
+        "broken_total": 30,
+        "broken_detected": 30,
+        "detection_rate": 1.0,
+        "probes_confirmed": 30,
+        "invalid_probes": [],
+        "missed": []
+      },
+      "passed": true
+    },
+    {
+      "id": "S3",
+      "description": "Confirm at least five HarfBuzz + deterministic Chromium regressions across at least three distinct published pinned font families (generated split collections; not third-party deployed-site bugs).",
+      "threshold": "confirmed_regressions >= 5 and distinct_font_families >= 3.",
+      "observed": {
+        "confirmed_regressions": 30,
+        "distinct_font_families": 3,
+        "fonts": [
+          "noto-sans",
+          "noto-sans-arabic",
+          "noto-sans-devanagari"
+        ],
+        "confirmed_config_ids": [
+          "broken-notosans-cyr-punct",
+          "broken-notosans-cyr-quotes",
+          "broken-notosans-cyr-hyphen",
+          "broken-notosans-cyr-case",
+          "broken-notosans-cyr-vowels",
+          "broken-notosans-latin-punct",
+          "broken-notosans-latin-quotes",
+          "broken-notosans-latin-hyphen",
+          "broken-notosans-latin-case",
+          "broken-notosans-f-ligatures",
+          "broken-notosans-latin-marks",
+          "broken-notosans-greek-punct",
+          "broken-arabic-lam-alef",
+          "broken-arabic-lam-alef-forms",
+          "broken-arabic-marks",
+          "broken-arabic-shadda",
+          "broken-arabic-digit-kerning",
+          "broken-arabic-letters-vs-marks",
+          "broken-arabic-tanwin-vs-shadda",
+          "broken-arabic-sukun",
+          "broken-arabic-lam-ya",
+          "broken-deva-virama",
+          "broken-deva-ka",
+          "broken-deva-ra",
+          "broken-deva-half-consonants",
+          "broken-deva-consonants-vs-marks",
+          "broken-deva-vowel-signs",
+          "broken-deva-nukta",
+          "broken-deva-anusvara",
+          "broken-deva-ka-virama"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "S4",
+      "description": "Keep false positives under 5% on intact controls (HarfBuzz benchmark and Chromium validation).",
+      "threshold": "Hb controls total == 30 with flagged/total < 0.05; browser controls >= 10 with flagged/total < 0.05.",
+      "observed": {
+        "harfbuzz_controls_total": 30,
+        "harfbuzz_controls_flagged": 0,
+        "harfbuzz_false_positive_rate": 0.0,
+        "harfbuzz_false_positive_ids": [],
+        "browser_controls_total": 12,
+        "browser_controls_flagged": 0,
+        "browser_false_positive_rate": 0.0
+      },
+      "passed": true
+    }
+  ],
+  "kill_criteria": [
+    {
+      "id": "K1",
+      "description": "Browser rasterization noise prevents repeatable identification of real shaping differences.",
+      "observed": {
+        "browser_cases": 42,
+        "deterministic_cases": 42,
+        "pixel_noise_max": 0,
+        "broken_browser_visible": 30
+      },
+      "triggered": false
+    },
+    {
+      "id": "K2",
+      "description": "Fewer than two meaningful deployed-collection examples (generated split collections with deterministic Chromium-visible regressions) from at least 50 evaluated configurations.",
+      "observed": {
+        "evaluated_configs": 60,
+        "confirmed_browser_visible_regressions": 30
+      },
+      "triggered": false
+    },
+    {
+      "id": "K3",
+      "description": "An existing general-purpose tool already generates boundary-sensitive strings and verifies deployed CSS collections in browsers.",
+      "observed": {
+        "tools_reviewed": 8,
+        "covering_tools": [],
+        "review_type": "bounded prior-art review (proposal citations plus targeted web searches); not a systematic review",
+        "reviewed_on": "2026-12-27",
+        "caveat": "Bounded review, not a systematic search; absence of a covering tool is not proof of nonexistence."
+      },
+      "triggered": false
+    }
+  ],
+  "all_success_passed": true,
+  "kill_triggered": false,
+  "gate_passed": true
+}

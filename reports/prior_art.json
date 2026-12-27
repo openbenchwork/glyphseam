@@ -1,0 +1,80 @@
+{
+  "reviewed_on": "2026-12-27",
+  "review_type": "bounded prior-art review (proposal citations plus targeted web searches); not a systematic review",
+  "wedge_definition": "Two capabilities together: (a) automatically derive boundary-sensitive character sequences from the original font's GPOS/GSUB shaping tables and CSS unicode-range boundaries, and (b) verify a deployed composite unicode-range subset collection in real browsers (rather than comparing two standalone fonts or static tables).",
+  "capability_fields": [
+    "generates_boundary_sensitive_strings",
+    "verifies_deployed_css_collections_in_browsers"
+  ],
+  "queries": [
+    "webfont unicode-range subset kerning broken detect tool browser HarfBuzz",
+    "font subsetting unicode-range kerning test strings GPOS GSUB boundary tool",
+    "proposal-cited prior art: W3C PFE evaluation, Google Fonts issue 10599, Diffenator2, Font Ranger, Cleome design docs, Google Fonts Slice"
+  ],
+  "tools": [
+    {
+      "name": "W3C Progressive Font Enrichment: Evaluation Report",
+      "url": "https://www.w3.org/TR/PFE-evaluation/",
+      "category": "evaluation report (not a tool)",
+      "generates_boundary_sensitive_strings": false,
+      "verifies_deployed_css_collections_in_browsers": false,
+      "notes": "Section 2.8 documents broken kerning between Cyrillic characters and punctuation from another subset and shaping failure for shared characters in complex scripts. Analysis/simulation report, not an automated boundary-sequence generator or CSS collection verifier. GlyphSeam reproduces the section 2.8 kerning concept with Noto Sans."
+    },
+    {
+      "name": "Google Fonts issue #10599",
+      "url": "https://github.com/google/fonts/issues/10599",
+      "category": "bug report (open, created 2026-06-06)",
+      "generates_boundary_sensitive_strings": false,
+      "verifies_deployed_css_collections_in_browsers": false,
+      "notes": "Reports that a served Material Symbols icon_names @font-face unicode-range covered ligature input characters (a-z, _, digits) but omitted PUA icon codepoints, causing vertical misalignment in Chromium and failing codepoint-addressed icons. Concrete deployed unicode-range regression report, not a general detector; not reproduced by GlyphSeam's static Noto corpus."
+    },
+    {
+      "name": "Diffenator2",
+      "url": "https://github.com/googlefonts/diffenator2",
+      "category": "font comparison tool",
+      "generates_boundary_sensitive_strings": false,
+      "verifies_deployed_css_collections_in_browsers": false,
+      "notes": "Compares font families/builds with HTML specimens, browser screenshots and bitmap differences. It requires supplied text/specimens and compares font builds, not composite unicode-range subset collections; it does not derive candidate sequences from GPOS/GSUB relations across CSS boundaries."
+    },
+    {
+      "name": "Font Ranger",
+      "url": "https://github.com/doasync/font-ranger",
+      "category": "webfont subsetting tool",
+      "generates_boundary_sensitive_strings": false,
+      "verifies_deployed_css_collections_in_browsers": false,
+      "notes": "Generates Unicode-range based webfont subsets from fonts. No shaping-boundary candidate generation or browser verification of resulting cross-subset shaping."
+    },
+    {
+      "name": "Cleome design documentation (architecture and rationale)",
+      "url": "https://github.com/myakura/cleome/blob/main/docs/architecture-and-rationale.md",
+      "category": "font coverage design documentation",
+      "generates_boundary_sensitive_strings": false,
+      "verifies_deployed_css_collections_in_browsers": false,
+      "notes": "Analyzes discrepancies between advertised Unicode ranges and actual glyph coverage (Japanese fonts). Coverage-oriented, not cross-subset GPOS/GSUB shaping in browsers."
+    },
+    {
+      "name": "Google Fonts Slice (evidence)",
+      "url": "https://googlefonts.github.io/slice-web/evidence/",
+      "category": "analysis evidence for font instancing",
+      "generates_boundary_sensitive_strings": false,
+      "verifies_deployed_css_collections_in_browsers": false,
+      "notes": "Describes automated positioning and kerning comparisons supporting font instancing/slicing. Static comparison evidence for instancing, not CSS unicode-range collection verification in browsers."
+    },
+    {
+      "name": "arabic-webfont-subset",
+      "url": "https://github.com/Revaluar/arabic-webfont-subset",
+      "category": "subsetting + HarfBuzz fidelity checker (found in targeted search)",
+      "generates_boundary_sensitive_strings": false,
+      "verifies_deployed_css_collections_in_browsers": false,
+      "notes": "Closest functional neighbor found beyond the proposal: subsets a font and shapes site-rendered strings with HarfBuzz against the original font, failing if glyph IDs/advances/offsets differ. It checks string-specified single-font replacement, not cross-subset unicode-range collections, and does not derive boundary-sensitive sequences from GPOS/GSUB tables or run a browser. Candidate assessment from public README, not audited source."
+    },
+    {
+      "name": "font-fallback-audit",
+      "url": "https://github.com/stqnbapxao-source/font-fallback-audit",
+      "category": "missing-diacritic/fallback auditor (found in targeted search)",
+      "generates_boundary_sensitive_strings": false,
+      "verifies_deployed_css_collections_in_browsers": false,
+      "notes": "Parses cmap and CSS @font-face unicode-range for locale character sets and reports missing-glyph/range exclusions, with related CDP fallback diagnostics. Coverage/fallback oriented; does not generate sequences from GPOS/GSUB kerning, mark or ligature relations to catch relationships that vanish across subset boundaries. Candidate assessment from public descriptions, not audited source."
+    }
+  ]
+}
